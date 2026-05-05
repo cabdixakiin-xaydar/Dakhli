@@ -1,0 +1,94 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        request.auth.token.email == "abdifatahmohamudabdi1@gmail.com" ||
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == "super_admin"
+      );
+    }
+
+    match /admins/{adminId} {
+      allow read: if isAuthenticated();
+      allow write: if request.auth.token.email == "abdifatahmohamudabdi1@gmail.com" || isAdmin();
+    }
+
+    match /users/{userId} {
+      allow read, write: if request.auth.uid == userId || isAdmin();
+      allow list: if isAdmin();
+      
+      // Keep existing subcollections accessible to the owner
+      match /transactions/{transactionId} {
+        allow read, write: if request.auth.uid == userId || isAdmin();
+      }
+      match /dues/{dueId} {
+        allow read, write: if request.auth.uid == userId || isAdmin();
+      }
+      match /savings-goals/{goalId} {
+        allow read, write: if request.auth.uid == userId || isAdmin();
+      }
+      match /projects/{projectId} {
+        allow read, write: if request.auth.uid == userId || isAdmin();
+      }
+      match /partners/{partnerId} {
+        // Also allow partner to read
+        allow read: if request.auth.uid == userId || 
+                      (isAuthenticated() && resource.data.partnerId == request.auth.uid);
+        allow write: if request.auth.uid == userId;
+      }
+      match /reminders/{reminderId} {
+        allow read, write: if request.auth.uid == userId || isAdmin();
+      }
+      match /ai-insights/{insightId} {
+        allow read, write: if request.auth.uid == userId || isAdmin();
+      }
+      match /quick-categories/{categoryId} {
+        allow read, write: if request.auth.uid == userId || isAdmin();
+      }
+      
+      // Temporary backward compatibility for older clients still accessing profile/data
+      match /profile/data {
+        allow read, write: if request.auth.uid == userId || isAdmin();
+      }
+    }
+
+    match /subscriptions/{subId} {
+      allow read: if isAdmin() || (isAuthenticated() && resource.data.userId == request.auth.uid);
+      allow write: if isAdmin();
+    }
+
+    match /system_stats/{docId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    match /admin_logs/{logId} {
+        allow read: if isAdmin();
+        allow write: if isAdmin();
+    }
+
+    match /trialExitFeedback/{feedbackId} {
+        allow read: if isAdmin();
+        allow write: if isAuthenticated(); // Allow users to submit feedback
+    }
+
+    // Collection Group rules for Admin Analytics
+    match /{path=**}/transactions/{transactionId} {
+        allow read: if isAdmin();
+    }
+    match /{path=**}/dues/{dueId} {
+        allow read: if isAdmin();
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
+
