@@ -58,6 +58,7 @@ export function SavingsGoals() {
 
   const totalSaved = savingsGoals.reduce((sum, g) => sum + g.current, 0)
   const totalTarget = savingsGoals.reduce((sum, g) => sum + g.target, 0)
+  const totalProgress = totalTarget > 0 ? Math.min(100, (totalSaved / totalTarget) * 100) : 0
 
   const handleAddGoal = async () => {
     if (!newTitle || !newTarget || !newDeadline) {
@@ -87,9 +88,16 @@ export function SavingsGoals() {
   }
 
   const handleAddFunds = async (id: string | number) => {
-    if (!fundAmount) return
+    if (!fundAmount) {
+      showError("Please enter an amount")
+      return
+    }
 
     const parsedAmount = Number.parseFloat(fundAmount)
+    if (Number.isNaN(parsedAmount) || parsedAmount <= 0) {
+      showError("Amount must be greater than 0")
+      return
+    }
     const goal = savingsGoals.find(g => g.id === id)
 
     addTransaction({
@@ -258,13 +266,13 @@ export function SavingsGoals() {
         <div className="h-3 bg-muted rounded-full overflow-hidden">
           <motion.div
             initial={{ width: 0 }}
-            animate={{ width: `${(totalSaved / totalTarget) * 100}%` }}
+            animate={{ width: `${totalProgress}%` }}
             transition={{ duration: 1, ease: "easeOut" }}
             className="h-full bg-primary rounded-full"
           />
         </div>
         <p className="text-sm text-muted-foreground mt-2">
-          {((totalSaved / totalTarget) * 100).toFixed(1)}% of total goals achieved
+          {totalProgress.toFixed(1)}% of total goals achieved
         </p>
       </motion.div>
 
@@ -273,6 +281,7 @@ export function SavingsGoals() {
         <AnimatePresence>
           {savingsGoals.map((goal, index) => {
             const progress = (goal.current / goal.target) * 100
+            const clampedProgress = Math.min(100, Math.max(0, progress))
             const remaining = goal.target - goal.current
             return (
               <motion.div
@@ -282,7 +291,6 @@ export function SavingsGoals() {
                 exit={{ opacity: 0, scale: 0.9 }}
                 transition={{ delay: index * 0.1 }}
                 whileHover={{ y: -4 }}
-                transition={{ delay: index * 0.1 }}
                 className="bg-card rounded-2xl border border-border p-5 hover:border-primary/50 transition-colors"
               >
                 <div className="flex items-start justify-between mb-4">
@@ -326,15 +334,15 @@ export function SavingsGoals() {
                   <div className="h-3 bg-muted rounded-full overflow-hidden">
                     <motion.div
                       initial={{ width: 0 }}
-                      animate={{ width: `${progress}%` }}
+                      animate={{ width: `${clampedProgress}%` }}
                       transition={{ duration: 1, ease: "easeOut", delay: index * 0.1 }}
                       className="h-full bg-primary rounded-full"
                     />
                   </div>
 
                   <div className="flex items-center justify-between text-sm">
-                    <span className="text-primary font-medium">{progress.toFixed(0)}% complete</span>
-                    <span className="text-muted-foreground">{profile.currency} {remaining.toLocaleString()} to go</span>
+                    <span className="text-primary font-medium">{clampedProgress.toFixed(0)}% complete</span>
+                    <span className="text-muted-foreground">{profile.currency} {Math.max(0, remaining).toLocaleString()} to go</span>
                   </div>
 
                   <div className="pt-3 border-t border-border flex items-center justify-between">
@@ -345,7 +353,10 @@ export function SavingsGoals() {
                     </div>
                     <Dialog
                       open={addFundsOpen === goal.id}
-                      onOpenChange={(open) => setAddFundsOpen(open ? goal.id : null)}
+                      onOpenChange={(open) => {
+                        setAddFundsOpen(open ? goal.id : null)
+                        if (!open) setFundAmount("")
+                      }}
                     >
                       <DialogTrigger asChild>
                         <motion.button
@@ -367,6 +378,8 @@ export function SavingsGoals() {
                         <div className="space-y-4 mt-4">
                           <Input
                             type="number"
+                            min="0"
+                            step="0.01"
                             placeholder={`Amount to add (${profile.currency})`}
                             value={fundAmount}
                             onChange={(e) => setFundAmount(e.target.value)}
@@ -374,6 +387,7 @@ export function SavingsGoals() {
                           />
                           <Button
                             onClick={() => handleAddFunds(goal.id)}
+                            disabled={!fundAmount}
                             className="w-full bg-primary text-primary-foreground"
                           >
                             Add to Savings
