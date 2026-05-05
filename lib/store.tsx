@@ -381,17 +381,38 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const updateTransaction = async (id: string, updates: Partial<Transaction>) => {
     if (!userId) return
     try {
-      // Handle correcting funds added to savings goals
       const oldTx = transactions.find((tx) => tx.id === id)
-      if (oldTx && oldTx.savingsGoalId && updates.amount !== undefined && updates.amount !== oldTx.amount) {
-        const diff = updates.amount - oldTx.amount
-        const goal = savingsGoals.find(g => g.id === oldTx.savingsGoalId)
-        if (goal) {
-          await updateSavingsGoalInFirestore(userId, goal.id, { current: Math.max(0, goal.current + diff) })
-        }
-      }
+      const oldGoalId = oldTx?.savingsGoalId
+      const newGoalId = updates.savingsGoalId ?? oldGoalId
 
       await updateTransactionInFirestore(userId, id, updates)
+
+      // Recalculate savings goal totals from transaction values so the latest edit always wins.
+      if (!oldTx || (!oldGoalId && !newGoalId)) return
+
+      const recalculateGoalCurrent = async (goalId: string) => {
+        const goal = savingsGoals.find((g) => g.id === goalId)
+        if (!goal) return
+
+        const nextTransactions = transactions.map((tx) => (tx.id === id ? { ...tx, ...updates } : tx))
+        const totalForGoal = nextTransactions
+          .filter((tx) => tx.savingsGoalId === goalId && tx.type === "expense")
+          .reduce((sum, tx) => sum + tx.amount, 0)
+
+        await updateSavingsGoalInFirestore(userId, goalId, {
+          current: Math.min(goal.target, Math.max(0, totalForGoal)),
+        })
+      }
+
+      if (oldGoalId && newGoalId && oldGoalId !== newGoalId) {
+        await recalculateGoalCurrent(oldGoalId)
+        await recalculateGoalCurrent(newGoalId)
+        return
+      }
+
+      if (newGoalId) {
+        await recalculateGoalCurrent(newGoalId)
+      }
     } catch (error) {
       console.error("Error updating transaction:", error)
       throw error
