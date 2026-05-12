@@ -1,8 +1,32 @@
-# Dakhli - Private Freelance Income & Expense Tracker
+# Dakhli - Personal Income Growth and Money Management
 
-A fully functional, production-ready personal finance application for freelancers with irregular income. Built with Next.js, React, Firebase, and Tailwind CSS.
+Dakhli is a private personal finance app built for freelancers, self-employed workers, side hustlers, and anyone whose income does not arrive in a fixed salary cycle. It helps you track what comes in, control what goes out, stay on top of money you are owed, and turn irregular income into a clearer financial plan.
 
-## Features
+Instead of working like a basic expense logger, Dakhli is designed to help you understand your money flow, protect your cash, and build healthier income habits over time. Built with Next.js, React, Firebase, and Tailwind CSS, it combines real-time tracking with practical financial guidance in one workspace.
+
+## What Dakhli Is
+
+Dakhli is a personal income tracking and financial organization tool that helps you:
+
+- record income as it is paid, partially paid, or still due
+- monitor daily and monthly expenses
+- separate spending from savings goals
+- track receivables and debts in one place
+- understand your financial health with simple, actionable insights
+
+## How Dakhli Helps Your Personal Financial Growth
+
+Dakhli supports personal income growth and management by helping you make better decisions consistently:
+
+- **See your real money position clearly**: Know how much you earned, how much you spent, what is still unpaid, and what is actually available.
+- **Manage irregular income with confidence**: If your income changes from week to week or month to month, Dakhli helps you stay organized instead of guessing.
+- **Protect your cash flow**: Track due payments and outstanding receivables so income does not get lost or forgotten.
+- **Build stronger saving habits**: Set savings goals, add funds over time, and measure progress toward important life plans and purchases.
+- **Control spending early**: Spot overspending patterns before they become a bigger problem.
+- **Turn tracking into growth**: When you can see income trends, payment gaps, and spending pressure, it becomes easier to adjust pricing, follow up on clients, reduce leakage, and grow your net income.
+- **Stay motivated**: Dakhli gives gentle financial feedback so managing money feels supportive, not stressful.
+
+## Core Features
 
 ✅ **Firebase Backend Integration**
 - Real-time data synchronization with Firestore
@@ -48,68 +72,18 @@ A fully functional, production-ready personal finance application for freelancer
 - Overdue status detection
 - Payment reminders
 
+## Why Dakhli Matters
+
+Many people earn money but still struggle to grow financially because they do not have a clear view of where income is delayed, where spending is leaking, or whether savings are actually moving forward. Dakhli helps close that gap.
+
+With Dakhli, personal finance becomes easier to manage because you can connect your income, expenses, savings, and dues in one place. That makes it easier to plan ahead, respond quickly to financial problems, and grow your income with more intention.
+
 ## Prerequisites
 
 - Node.js 18+ installed
 - A Firebase project (free tier is sufficient)
 - npm or pnpm package manager
 
-## Firebase Setup
-
-### 1. Create a Firebase Project
-
-1. Go to [Firebase Console](https://console.firebase.google.com/)
-2. Click "Add project"
-3. Enter project name (e.g., "dakhli-finance")
-4. Disable Google Analytics (optional)
-5. Click "Create project"
-
-### 2. Enable Authentication
-
-1. In Firebase Console, go to **Build > Authentication**
-2. Click "Get started"
-3. Click on "Email/Password" provider
-4. Enable "Email/Password"
-5. Click "Save"
-
-### 3. Create Firestore Database
-
-1. In Firebase Console, go to **Build > Firestore Database**
-2. Click "Create database"
-3. Select "Start in production mode"
-4. Choose a location (e.g., `us-east1`)
-5. Click "Enable"
-
-### 4. Deploy Security Rules
-
-1. In Firestore Database, go to "Rules" tab
-2. Replace the content with the rules from `firestore.rules` file
-3. Click "Publish"
-
-### 5. Get Firebase Configuration
-
-1. In Firebase Console, go to **Project Settings** (gear icon)
-2. Scroll down to "Your apps"
-3. Click the web icon (`</>`) to add a web app
-4. Register app with nickname (e.g., "Dakhli Web")
-5. Copy the `firebaseConfig` object
-
-### 6. Configure Environment Variables
-
-1. Copy `.env.local.example` to `.env.local`:
-   ```bash
-   cp .env.local.example .env.local
-   ```
-
-2. Edit `.env.local` and fill in your Firebase configuration:
-   ```env
-   NEXT_PUBLIC_FIREBASE_API_KEY=your_api_key_here
-   NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=your_project_id.firebaseapp.com
-   NEXT_PUBLIC_FIREBASE_PROJECT_ID=your_project_id
-   NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=your_project_id.appspot.com
-   NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=your_sender_id
-   NEXT_PUBLIC_FIREBASE_APP_ID=your_app_id
-   ```
 
 ## Installation
 
