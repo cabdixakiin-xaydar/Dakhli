@@ -85,31 +85,6 @@ With Dakhli, personal finance becomes easier to manage because you can connect y
 - npm or pnpm package manager
 
 
-## Installation
-
-1. Install dependencies:
-   ```bash
-   npm install
-   ```
-
-2. Run the development server:
-   ```bash
-   npm run dev
-   ```
-
-3. Open [http://localhost:3000](http://localhost:3000) in your browser
-
-## First Time Setup
-
-1. **Login**: Enter any phone number (e.g., `+254722123456`)
-2. **OTP**: Enter any 6-digit code (e.g., `123456`)
-3. **Profile Setup**: Fill in your details:
-   - Name
-   - Hustle/Profession
-   - Currency (KES, USD, etc.)
-   - Monthly spending limit
-4. **Start Using**: You're ready to track your finances!
-
 ## Usage Guide
 
 ### Adding Income
